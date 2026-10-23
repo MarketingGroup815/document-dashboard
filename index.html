@@ -6,7 +6,7 @@
   <title>Document Management System</title>
   <meta name="theme-color" content="#1e293b">
 
-  <!-- Blue Shield Favicon & Touch Icon -->
+  <!-- Favicon & PWA Icons -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233b82f6'%3E%3Cpath d='M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-5.45 9-12V5l-9-4zm0 6c1.4 0 2.5 1.1 2.5 2.5 0 .9-.5 1.7-1.2 2.1v3.4h-2.6v-3.4c-.7-.4-1.2-1.2-1.2-2.1 0-1.4 1.1-2.5 2.5-2.5z'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233b82f6'%3E%3Cpath d='M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-5.45 9-12V5l-9-4zm0 6c1.4 0 2.5 1.1 2.5 2.5 0 .9-.5 1.7-1.2 2.1v3.4h-2.6v-3.4c-.7-.4-1.2-1.2-1.2-2.1 0-1.4 1.1-2.5 2.5-2.5z'/%3E%3C/svg%3E">
   <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Document%20Vault%22%2C%22short_name%22%3A%22Vault%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%231e293b%22%7D">
@@ -33,7 +33,7 @@
 
   <!-- Filter Controls & Search Bar -->
   <section class="bg-slate-800/50 border-b border-slate-700 p-4 px-4 sm:px-6 flex flex-wrap gap-3 items-center">
-    <input type="text" id="search-input" placeholder="Search documents..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500 flex-1 min-w-[180px]">
+    <input type="text" id="search-input" placeholder="Search across all files & folders..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500 flex-1 min-w-[180px]">
     
     <select id="type-filter" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500">
       <option value="">All File Types</option>
@@ -46,29 +46,30 @@
     <button id="clear-filters" class="text-xs text-slate-400 hover:text-white px-2 py-1">Reset View</button>
   </section>
 
-  <!-- Folder & File Explorer List -->
+  <!-- Main Explorer Workspace -->
   <main class="flex-1 overflow-y-auto p-4 sm:p-6 max-w-5xl w-full mx-auto space-y-3">
-    <!-- Breadcrumb Navigation Bar -->
-    <div id="breadcrumb-bar" class="hidden flex items-center justify-between pb-3 mb-2 border-b border-slate-700/60 text-xs">
-      <button id="back-to-folders" class="flex items-center gap-1.5 text-blue-400 hover:text-blue-300 font-medium text-sm">
-        ← Back to Vault Folders
-      </button>
-      <span id="current-folder-label" class="text-slate-400 font-mono text-xs"></span>
-    </div>
+    <!-- Breadcrumb Navigation Trail -->
+    <div id="breadcrumb-bar" class="flex items-center flex-wrap gap-1.5 pb-3 border-b border-slate-700/60 text-xs sm:text-sm text-slate-400 font-medium"></div>
 
     <div id="panel-list" class="space-y-2.5">
       <div class="text-center py-16 text-slate-500 text-sm">Authenticating user...</div>
     </div>
   </main>
 
-  <!-- Full-Screen Document Preview Popup Modal -->
+  <!-- Full-Screen Document Preview Modal -->
   <div id="preview-modal" class="fixed inset-0 z-50 bg-slate-950 flex flex-col hidden">
-    <!-- Modal Header -->
-    <div class="p-3 bg-slate-900 border-b border-slate-800 flex justify-between items-center px-4 sm:px-6 shadow-md">
+    <!-- Modal Toolbar -->
+    <div class="p-3 bg-slate-900 border-b border-slate-800 flex justify-between items-center px-4 sm:px-6 shadow-md gap-2">
       <div class="flex items-center gap-2 overflow-hidden pr-2">
-        <span id="modal-title" class="text-sm sm:text-base font-semibold text-slate-100 truncate">Document Title</span>
+        <span id="modal-title" class="text-xs sm:text-sm font-semibold text-slate-100 truncate">Document Title</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
+        <button id="rotate-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1">
+          ↺ Rotate
+        </button>
+        <button id="fullscreen-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1">
+          ⛶ Fullscreen
+        </button>
         <a id="modal-external-link" href="#" target="_blank" class="text-xs text-blue-400 hover:text-blue-300 hover:underline flex items-center gap-1 bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700">
           Drive ↗
         </a>
@@ -78,9 +79,9 @@
       </div>
     </div>
     
-    <!-- Modal Preview Frame -->
-    <div class="flex-1 w-full h-full bg-slate-950 relative">
-      <iframe id="modal-preview-frame" class="w-full h-full border-0" allow="autoplay"></iframe>
+    <!-- Modal Preview Viewport -->
+    <div id="modal-preview-container" class="flex-1 w-full h-full bg-slate-950 relative flex items-center justify-center overflow-hidden">
+      <iframe id="modal-preview-frame" class="w-full h-full border-0 transition-transform duration-300 ease-in-out" allow="autoplay"></iframe>
     </div>
   </div>
 
@@ -90,13 +91,12 @@
     // ----------------------------------------------
 
     let rawData = [];
-    let activeFolder = null;
+    let currentPath = ""; // Empty string represents root level
     let currentUserEmail = localStorage.getItem("dms_user_email") || "";
+    let currentRotation = 0;
 
     const panelList = document.getElementById("panel-list");
     const breadcrumbBar = document.getElementById("breadcrumb-bar");
-    const backToFoldersBtn = document.getElementById("back-to-folders");
-    const currentFolderLabel = document.getElementById("current-folder-label");
     const searchInput = document.getElementById("search-input");
     const typeFilter = document.getElementById("type-filter");
     const yearFilter = document.getElementById("year-filter");
@@ -109,8 +109,11 @@
     const previewModal = document.getElementById("preview-modal");
     const modalTitle = document.getElementById("modal-title");
     const modalExternalLink = document.getElementById("modal-external-link");
+    const modalPreviewContainer = document.getElementById("modal-preview-container");
     const modalPreviewFrame = document.getElementById("modal-preview-frame");
     const closeModalBtn = document.getElementById("close-modal-btn");
+    const rotateBtn = document.getElementById("rotate-btn");
+    const fullscreenBtn = document.getElementById("fullscreen-btn");
 
     function init() {
       if (!currentUserEmail) {
@@ -170,40 +173,91 @@
       years.forEach(y => yearFilter.innerHTML += `<option value="${y}">${y}</option>`);
     }
 
+    function renderBreadcrumbs() {
+      breadcrumbBar.innerHTML = "";
+      
+      const rootBtn = document.createElement("button");
+      rootBtn.className = "hover:text-blue-400 transition flex items-center gap-1";
+      rootBtn.innerHTML = `<span>Vault Root</span>`;
+      rootBtn.addEventListener("click", () => {
+        currentPath = "";
+        renderView();
+      });
+      breadcrumbBar.appendChild(rootBtn);
+
+      if (!currentPath) return;
+
+      const parts = currentPath.split("/");
+      let accumulatedPath = "";
+
+      parts.forEach((part, index) => {
+        accumulatedPath += (index === 0 ? part : "/" + part);
+        const thisPath = accumulatedPath;
+
+        const sep = document.createElement("span");
+        sep.className = "text-slate-600";
+        sep.textContent = "/";
+        breadcrumbBar.appendChild(sep);
+
+        const crumbBtn = document.createElement("button");
+        crumbBtn.className = index === parts.length - 1 ? "text-slate-200 font-semibold" : "hover:text-blue-400 transition";
+        crumbBtn.textContent = part;
+        crumbBtn.addEventListener("click", () => {
+          currentPath = thisPath;
+          renderView();
+        });
+        breadcrumbBar.appendChild(crumbBtn);
+      });
+    }
+
     function renderView() {
       const q = searchInput.value.trim().toLowerCase();
       const selectedType = typeFilter.value;
       const selectedYear = yearFilter.value;
 
+      renderBreadcrumbs();
+
+      // Filtered mode (global search / filter overrides folder drilling)
       if (q || selectedType || selectedYear) {
-        breadcrumbBar.classList.remove("hidden");
-        currentFolderLabel.textContent = q ? "Search Results" : "Filtered Documents";
-        renderDocuments(getFilteredData());
+        const filtered = rawData.filter(item => {
+          const matchesQuery = item.Name.toLowerCase().includes(q) || (item.Path && item.Path.toLowerCase().includes(q));
+          const matchesType = !selectedType || item.Type === selectedType;
+          const matchesYear = !selectedYear || item.Year === selectedYear;
+          return matchesQuery && matchesType && matchesYear;
+        });
+        renderDocuments(filtered, true);
         return;
       }
 
-      if (!activeFolder) {
-        breadcrumbBar.classList.add("hidden");
-        renderFolders();
-      } else {
-        breadcrumbBar.classList.remove("hidden");
-        currentFolderLabel.textContent = `Folder: ${activeFolder}`;
-        const folderDocs = rawData.filter(item => item.Category === activeFolder);
-        renderDocuments(folderDocs);
-      }
-    }
-
-    function renderFolders() {
+      // Multi-Level Nested Folder Drilling Mode
       panelList.innerHTML = "";
-      const categories = [...new Set(rawData.map(item => item.Category))].filter(Boolean).sort();
 
-      if (categories.length === 0) {
+      // 1. Identify subfolders at the currentPath level
+      const subfolders = new Set();
+      const prefix = currentPath ? currentPath + "/" : "";
+
+      rawData.forEach(item => {
+        const itemPath = item.Path || item.Category;
+        if (itemPath.startsWith(prefix) && itemPath !== currentPath) {
+          const remainder = itemPath.slice(prefix.length);
+          const nextFolder = remainder.split("/")[0];
+          if (nextFolder) subfolders.add(nextFolder);
+        }
+      });
+
+      // 2. Identify files residing directly at currentPath
+      const directFiles = rawData.filter(item => (item.Path || item.Category) === currentPath);
+
+      if (subfolders.size === 0 && directFiles.length === 0 && !currentPath) {
         panelList.innerHTML = '<div class="text-center py-16 text-slate-500 text-sm">No authorized vault folders assigned to this account.</div>';
         return;
       }
 
-      categories.forEach(cat => {
-        const docCount = rawData.filter(item => item.Category === cat).length;
+      // Render Subfolder Cards
+      Array.from(subfolders).sort().forEach(folderName => {
+        const fullFolderPath = currentPath ? `${currentPath}/${folderName}` : folderName;
+        const count = rawData.filter(i => (i.Path || i.Category).startsWith(fullFolderPath)).length;
+
         const card = document.createElement("div");
         card.className = "p-4 bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 rounded-xl cursor-pointer transition flex justify-between items-center group shadow-sm";
         
@@ -215,25 +269,29 @@
               </svg>
             </div>
             <div>
-              <h3 class="text-base font-semibold text-slate-100 group-hover:text-blue-400 transition">${cat}</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Vault Folder • ${docCount} ${docCount === 1 ? 'file' : 'files'}</p>
+              <h3 class="text-base font-semibold text-slate-100 group-hover:text-blue-400 transition">${folderName}</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Folder • ${count} ${count === 1 ? 'item' : 'items'}</p>
             </div>
           </div>
           <span class="text-[10px] px-2.5 py-1 rounded-md font-mono bg-amber-950/60 text-amber-400 border border-amber-700/50 uppercase tracking-wider">Folder</span>
         `;
 
         card.addEventListener("click", () => {
-          activeFolder = cat;
+          currentPath = fullFolderPath;
           renderView();
         });
 
         panelList.appendChild(card);
       });
+
+      // Render Direct File Cards
+      renderDocuments(directFiles, false);
     }
 
-    function renderDocuments(items) {
-      panelList.innerHTML = "";
-      if (items.length === 0) {
+    function renderDocuments(items, isSearchResults = false) {
+      if (isSearchResults) panelList.innerHTML = "";
+
+      if (items.length === 0 && isSearchResults) {
         panelList.innerHTML = '<div class="text-center py-16 text-slate-500 text-sm">No matching documents found</div>';
         return;
       }
@@ -252,9 +310,9 @@
           <div class="overflow-hidden">
             <h3 class="text-sm font-medium text-slate-100 truncate">${item.Name}</h3>
             <div class="flex items-center gap-2 mt-1 text-xs text-slate-400">
-              <span>${item.Category || "Root"}</span>
+              <span class="truncate">${item.Path || item.Category}</span>
               <span>•</span>
-              <span>${item.LastModified || ""}</span>
+              <span class="shrink-0">${item.LastModified || ""}</span>
             </div>
           </div>
           <span class="text-[10px] px-2.5 py-1 rounded font-mono ${typeBadgeColor}">${item.Type}</span>
@@ -265,21 +323,10 @@
       });
     }
 
-    function getFilteredData() {
-      const q = searchInput.value.toLowerCase();
-      const selectedType = typeFilter.value;
-      const selectedYear = yearFilter.value;
-
-      return rawData.filter(item => {
-        const matchesQuery = item.Name.toLowerCase().includes(q) || (item.Category && item.Category.toLowerCase().includes(q));
-        const matchesType = !selectedType || item.Type === selectedType;
-        const matchesYear = !selectedYear || item.Year === selectedYear;
-        const matchesFolder = !activeFolder || item.Category === activeFolder || q || selectedType || selectedYear;
-        return matchesQuery && matchesType && matchesYear && matchesFolder;
-      });
-    }
-
     function openFullScreenPreview(item) {
+      currentRotation = 0;
+      applyRotation();
+      
       modalTitle.textContent = item.Name;
       modalExternalLink.href = item.URL;
       modalPreviewFrame.src = `https://drive.google.com/file/d/${item.FileID}/preview`;
@@ -290,22 +337,52 @@
 
     function closeFullScreenPreview() {
       previewModal.classList.add("hidden");
-      modalPreviewFrame.src = ""; // Stop PDF rendering process in background
+      modalPreviewFrame.src = "";
       document.body.classList.remove("overflow-hidden");
+      
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
     }
 
-    function resetToRootFolders() {
-      activeFolder = null;
+    function rotatePreview() {
+      currentRotation = (currentRotation + 90) % 360;
+      applyRotation();
+    }
+
+    function applyRotation() {
+      const isRotated = currentRotation === 90 || currentRotation === 270;
+      if (isRotated) {
+        modalPreviewFrame.style.width = "100vh";
+        modalPreviewFrame.style.height = "100vw";
+      } else {
+        modalPreviewFrame.style.width = "100%";
+        modalPreviewFrame.style.height = "100%";
+      }
+      modalPreviewFrame.style.transform = `rotate(${currentRotation}deg)`;
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        previewModal.requestFullscreen().catch(err => console.error(err));
+      } else {
+        document.exitFullscreen().catch(err => console.error(err));
+      }
+    }
+
+    function resetToRoot() {
+      currentPath = "";
       searchInput.value = "";
       typeFilter.value = "";
       yearFilter.value = "";
       renderView();
     }
 
+    rotateBtn.addEventListener("click", rotatePreview);
+    fullscreenBtn.addEventListener("click", toggleFullScreen);
     closeModalBtn.addEventListener("click", closeFullScreenPreview);
     userBadge.addEventListener("click", promptUserEmail);
-    backToFoldersBtn.addEventListener("click", resetToRootFolders);
-    clearFiltersBtn.addEventListener("click", resetToRootFolders);
+    clearFiltersBtn.addEventListener("click", resetToRoot);
     searchInput.addEventListener("input", renderView);
     typeFilter.addEventListener("change", renderView);
     yearFilter.addEventListener("change", renderView);
