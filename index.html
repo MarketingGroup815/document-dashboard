@@ -48,7 +48,7 @@
 
   <!-- Main Explorer Workspace -->
   <main class="flex-1 overflow-y-auto p-4 sm:p-6 max-w-5xl w-full mx-auto space-y-3">
-    <!-- Breadcrumb Navigation Trail -->
+    <!-- Breadcrumb Navigation Trail with Integrated Back Button -->
     <div id="breadcrumb-bar" class="flex items-center flex-wrap gap-1.5 pb-3 border-b border-slate-700/60 text-xs sm:text-sm text-slate-400 font-medium"></div>
 
     <div id="panel-list" class="space-y-2.5">
@@ -87,7 +87,7 @@
 
   <script>
     // --- PASTE YOUR WEB APP DEPLOYMENT URL HERE ---
-    const API_URL = "https://script.google.com/macros/s/AKfycbwpCHLwjso86lrlndi-97iC4_Ns0ecEuGgm27pUX_PMoLsecNVC29B8cOTxmJR8fi-O2Q/exec";
+    const API_URL = "YOUR_WEB_APP_URL_HERE";
     // ----------------------------------------------
 
     let rawData = [];
@@ -175,7 +175,24 @@
 
     function renderBreadcrumbs() {
       breadcrumbBar.innerHTML = "";
-      
+
+      // 1. Add compact "← Back" button if inside a subfolder
+      if (currentPath) {
+        const backBtn = document.createElement("button");
+        backBtn.className = "mr-2 px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-lg border border-slate-700 transition flex items-center gap-1 shadow-sm shrink-0";
+        backBtn.innerHTML = `<span class="text-blue-400 font-bold">←</span> <span>Back</span>`;
+        
+        backBtn.addEventListener("click", () => {
+          const parts = currentPath.split("/");
+          parts.pop(); // Remove current folder level
+          currentPath = parts.join("/"); // Join remaining parent path
+          renderView();
+        });
+        
+        breadcrumbBar.appendChild(backBtn);
+      }
+
+      // 2. Render Vault Root link
       const rootBtn = document.createElement("button");
       rootBtn.className = "hover:text-blue-400 transition flex items-center gap-1";
       rootBtn.innerHTML = `<span>Vault Root</span>`;
@@ -187,6 +204,7 @@
 
       if (!currentPath) return;
 
+      // 3. Render subfolder trail
       const parts = currentPath.split("/");
       let accumulatedPath = "";
 
@@ -195,7 +213,7 @@
         const thisPath = accumulatedPath;
 
         const sep = document.createElement("span");
-        sep.className = "text-slate-600";
+        sep.className = "text-slate-600 px-0.5";
         sep.textContent = "/";
         breadcrumbBar.appendChild(sep);
 
